@@ -44,9 +44,9 @@ Lab6(app);
 TodoRoutes(app);
 Hello(app);
 UserRoutes(app);
-CourseRoutes(app, db);
-ModuleRoutes(app, db);
-EnrollmentRoutes(app, db);
-AssignmentRoutes(app, db);
+CourseRoutes(app);
+ModuleRoutes(app);
+EnrollmentRoutes(app);
+AssignmentRoutes(app);
 
 app.listen(process.env.PORT || 4000)
