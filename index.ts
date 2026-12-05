@@ -1,8 +1,11 @@
 import express from "express";
+import mongoose from "mongoose";
 import "dotenv/config";
 import session from "express-session";
 import Hello from "./Hello";
 import Lab5 from "./Lab5/index";
+import Lab6 from "./Lab6/index";
+import TodoRoutes from "./Lab6/Todos/routes";
 import cors from "cors";
 import db from "./Kambaz/Database";
 import UserRoutes from "./Kambaz/Users/routes";
@@ -10,6 +13,11 @@ import CourseRoutes from "./Kambaz/Courses/routes";
 import ModuleRoutes from "./Kambaz/Modules/routes";
 import AssignmentRoutes from "./Kambaz/Assignments/routes";
 import EnrollmentRoutes from "./Kambaz/Enrollments/routes";
+
+const CONNECTION_STRING =
+  process.env.DATABASE_CONNECTION_STRING ||
+  "mongodb://127.0.0.1:27017/kambaz";
+await mongoose.connect(CONNECTION_STRING);
 
 const app = express();
 app.use(cors({
@@ -31,8 +39,11 @@ if (process.env.SERVER_ENV !== "development") {
 app.use(session(sessionOptions));
 app.use(express.json());
 Lab5(app);
+// for MongoDB
+Lab6(app);
+TodoRoutes(app);
 Hello(app);
-UserRoutes(app, db);
+UserRoutes(app);
 CourseRoutes(app, db);
 ModuleRoutes(app, db);
 EnrollmentRoutes(app, db);
