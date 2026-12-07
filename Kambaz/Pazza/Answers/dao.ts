@@ -1,5 +1,6 @@
 import model from "./model";
 import { v4 as uuidv4 } from "uuid";
+import { isInstructor } from "../auth";
 
 export default function AnswersDao() {
 
@@ -33,5 +34,12 @@ export default function AnswersDao() {
         return model.deleteMany({ post: postId });
     }
 
-    return { findAnswersForPost, findAnswerById, createAnswer, updateAnswer, deleteAnswer, deleteAnswersForPost };
+    // Which of these posts have at least one answer from an instructor.
+    // Returns a Set of post ids; the post list uses it to flag unanswered questions.
+    async function findPostsAnsweredByInstructors(postIds) {
+        const answers: any[] = await model.find({ post: { $in: postIds } }).populate("author", "role");
+        return new Set(answers.filter((a) => isInstructor(a.author)).map((a) => a.post));
+    }
+
+    return { findAnswersForPost, findAnswerById, createAnswer, updateAnswer, deleteAnswer, deleteAnswersForPost, findPostsAnsweredByInstructors };
 }

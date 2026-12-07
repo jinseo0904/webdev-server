@@ -41,5 +41,15 @@ export default function DiscussionsDao() {
         return model.deleteMany({ post: postId });
     }
 
-    return { findDiscussionById, findDiscussionsForPost, createDiscussion, updateDiscussion, deleteDiscussionAndReplies, deleteDiscussionsForPost };
+    // For the post list: { postId: number of unresolved top-level discussions }.
+    // aggregate runs the counting inside MongoDB: keep matching documents, then group by post.
+    async function countUnresolvedForPosts(postIds) {
+        const rows = await model.aggregate([
+            { $match: { post: { $in: postIds }, parent: null, resolved: false } },
+            { $group: { _id: "$post", count: { $sum: 1 } } },
+        ]);
+        return Object.fromEntries(rows.map((row) => [row._id, row.count]));
+    }
+
+    return { findDiscussionById, findDiscussionsForPost, createDiscussion, updateDiscussion, deleteDiscussionAndReplies, deleteDiscussionsForPost, countUnresolvedForPosts };
 }

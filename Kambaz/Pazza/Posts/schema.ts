@@ -18,6 +18,8 @@ const schema = new mongoose.Schema(
         },
         visibleToInstructors: {type: Boolean, default: false},
         views: {type: Number, default: 0},
+        // users who have opened the post; used for "unread posts" on Class at a Glance
+        readBy: [{ type: String, ref: "UserModel" }],
     },
     { collection: "pazzaPosts", timestamps: true },
 );

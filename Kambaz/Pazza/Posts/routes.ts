@@ -17,7 +17,16 @@ export default function PostRoutes(app) {
     const findPostsForCourse = async (req, res) => {
         const currentUser = req.session["currentUser"];
         const posts = await dao.findPostsForCourse(req.params.courseId, currentUser._id, isInstructor(currentUser));
-        res.json(posts);
+        // Add what the post list shows about each post:
+        // its unresolved followup count, and whether an instructor has answered it.
+        const postIds = posts.map((p) => p._id);
+        const unresolved = await discussionsDao.countUnresolvedForPosts(postIds);
+        const instructorAnswered = await answersDao.findPostsAnsweredByInstructors(postIds);
+        res.json(posts.map((p) => ({
+            ...p.toObject(),
+            unresolvedFollowups: unresolved[p._id] ?? 0,
+            instructorAnswered: instructorAnswered.has(p._id),
+        })));
     }
 
     const createPost = async (req, res) => {
@@ -36,7 +45,8 @@ export default function PostRoutes(app) {
         }
 
         try {
-            const postOutput = await dao.createPost({ ...post, course: req.params.courseId, author: currentUser._id });
+            // the author has read their own post
+            const postOutput = await dao.createPost({ ...post, course: req.params.courseId, author: currentUser._id, readBy: [currentUser._id] });
             await postOutput.populate("author", "firstName lastName role");
             res.json(postOutput);
         } catch (err) {
@@ -98,7 +108,8 @@ export default function PostRoutes(app) {
     };
 
     const incrementViews = async (req, res) => {
-        await dao.incrementViews(req.params.postId);
+        const currentUser = req.session["currentUser"];
+        await dao.incrementViews(req.params.postId, currentUser._id);
         res.sendStatus(200);
     }
 

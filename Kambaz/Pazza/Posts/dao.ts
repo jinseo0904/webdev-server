@@ -35,11 +35,12 @@ export default function PostsDao() {
         );
     }
 
-    // incrementing view
-    function incrementViews(postId) {
+    // incrementing view, and marking the post as read by this user
+    // ($addToSet adds the id only if it isn't already in the array)
+    function incrementViews(postId, userId) {
         return model.updateOne(
             { _id: postId },
-            { $inc: { views: 1 } }
+            { $inc: { views: 1 }, $addToSet: { readBy: userId } }
         );
     }
 
